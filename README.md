@@ -1,6 +1,6 @@
 # OpenCode ACP Adapter
 
-Bridge any ACP-compatible client (like Zed) to the OpenCode engine. This adapter mirrors the shape of Zed’s Claude adapter but drives sessions through OpenCode.
+Bridge any ACP-compatible client (like Zed) to the OpenCode engine. This adapter mirrors the shape of Zed’s [ Claude adapter ](https://github.com/zed-industries/claude-code-acp) but drives sessions through OpenCode.
 
 ## Features
 
@@ -41,15 +41,37 @@ Common environment options:
 - `OPENCODE_URL`: connect to an already running OpenCode server (eg. `http://127.0.0.1:3000`).
 - `OPENCODE_BIN`: path to the `opencode` binary if it’s not on PATH (used when the adapter spawns the server).
 
+## Use with Zed
+
+Add this adapter as a custom ACP provider in Zed:
+
+1. Install the adapter (from this repo):
+
+   ```bash
+   npm install -g opencode-acp # or: npm link (from the repo checkout)
+   ```
+
+2. In Zed, open Settings → Assistant → Providers → Add Provider → Custom (ACP).
+   - Name: OpenCode
+   - Command: `opencode-acp`
+   - Arguments: (leave empty)
+   - Environment (optional):
+     - `OPENCODE_BIN=/full/path/to/opencode` (if not on PATH)
+     - `OPENCODE_URL=http://127.0.0.1:3000` (to use an existing server)
+
+3. Save, then select the “OpenCode” provider in the Assistant panel.
+
+4. Open a project and start chatting. The provider will spawn a per‑session OpenCode server in your project directory (unless `OPENCODE_URL` is set) and stream results back into Zed.
+
 ## How It Works
 
 On session start, the adapter:
 
-1) Launches a per‑session MCP HTTP server that proxies file and terminal actions back to ACP.
-2) Starts `opencode serve` in the session’s `cwd` (unless `OPENCODE_URL` is set) and injects config to:
+1. Launches a per‑session MCP HTTP server that proxies file and terminal actions back to ACP.
+2. Starts `opencode serve` in the session’s `cwd` (unless `OPENCODE_URL` is set) and injects config to:
    - disable built‑in destructive tools (`read`, `write`, `edit`, `multiedit`, `bash`, `patch`)
    - register the MCP server as a remote endpoint so OpenCode uses ACP‑backed tools
-3) Creates an OpenCode session and subscribes to SSE events.
+3. Creates an OpenCode session and subscribes to SSE events.
 
 During prompts, user parts are forwarded to OpenCode; streaming updates (text, reasoning, and tool updates) are translated to ACP notifications. Cancels map to OpenCode’s session abort.
 
