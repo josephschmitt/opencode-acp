@@ -3,9 +3,8 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { z } from "zod";
 import { Server } from "node:http";
-import { ClientCapabilities, TerminalOutputResponse } from "@zed-industries/agent-client-protocol";
+import { ClientCapabilities } from "@zed-industries/agent-client-protocol";
 import * as diff from "diff";
-import { sleep, unreachable } from "./utils.js";
 import type { OpenCodeAcpAgent } from "./opencode-agent.js";
 
 export const SYSTEM_REMINDER = `
@@ -143,7 +142,13 @@ export function createMcpServer(
           sessionId,
           outputByteLimit: 32_000,
         });
-        const { status } = await handle.waitForExit({ timeoutMs: input.timeout_ms });
+        // Implement timeout for waitForExit since the API doesn't support it directly
+        await Promise.race([
+          handle.waitForExit(),
+          new Promise((_, reject) => 
+            setTimeout(() => reject(new Error('Terminal timeout')), input.timeout_ms)
+          )
+        ]);
         const output = await handle.currentOutput();
         await handle.release();
         const text = `${output.output}\n\nExited with code ${output.exitStatus?.exitCode ?? "?"}.`;

@@ -36,7 +36,7 @@ export async function startOpenCodeServer(opts: {
   const child = spawn(bin, args, {
     cwd: opts.cwd,
     env,
-    stdio: ["ignore", "pipe", "pipe"],
+    stdio: ["pipe", "pipe", "pipe"],
   });
 
   let url: string | undefined;

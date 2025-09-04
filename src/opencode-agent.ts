@@ -2,7 +2,6 @@ import {
   Agent,
   AgentSideConnection,
   AuthenticateRequest,
-  AvailableCommand,
   CancelNotification,
   ClientCapabilities,
   InitializeRequest,
@@ -13,14 +12,13 @@ import {
   PromptResponse,
   ReadTextFileRequest,
   ReadTextFileResponse,
-  RequestError,
   SessionNotification,
   TerminalOutputResponse,
   WriteTextFileRequest,
   WriteTextFileResponse,
 } from "@zed-industries/agent-client-protocol";
 import { v7 as uuidv7 } from "uuid";
-import { nodeToWebReadable, nodeToWebWritable, Pushable } from "./utils.js";
+import { nodeToWebReadable, nodeToWebWritable } from "./utils.js";
 import { AddressInfo } from "node:net";
 import { createMcpServer } from "./mcp-server.js";
 import {
@@ -31,6 +29,7 @@ import {
   sendPrompt,
   type OpenCodeEvent,
   type OpenCodeServer,
+  type PromptPart,
 } from "./opencode-client.js";
 
 type Session = {
@@ -203,9 +202,9 @@ export class OpenCodeAcpAgent implements Agent {
   }
 
   private promptToOpenCodeParts(prompt: PromptRequest): {
-    parts: { type: string; [k: string]: any }[];
+    parts: PromptPart[];
   } {
-    const parts: any[] = [];
+    const parts: PromptPart[] = [];
     for (const chunk of prompt.prompt) {
       switch (chunk.type) {
         case "text":
