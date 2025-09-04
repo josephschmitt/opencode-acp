@@ -9,6 +9,13 @@ console.debug = console.error;
 
 process.on("unhandledRejection", (reason, promise) => {
   console.error("Unhandled Rejection at:", promise, "reason:", reason);
+  console.error("Stack trace:", reason instanceof Error ? reason.stack : reason);
+});
+
+process.on("uncaughtException", (error) => {
+  console.error("Uncaught Exception:", error);
+  console.error("Stack trace:", error.stack);
+  process.exit(1);
 });
 
 import { runAcp } from "./opencode-agent.js";

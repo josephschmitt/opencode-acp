@@ -39,14 +39,33 @@ export async function startOpenCodeServer(opts: {
     stdio: ["pipe", "pipe", "pipe"],
   });
 
+  // Better error handling for child process
+  child.on("error", (error) => {
+    console.error("Failed to start opencode server:", error);
+  });
+
+  child.on("exit", (code, signal) => {
+    if (code !== 0) {
+      console.error(`opencode server exited with code ${code}, signal ${signal}`);
+    }
+  });
+
   let url: string | undefined;
+  let stdoutData = "";
+  let stderrData = "";
+
   child.stdout.on("data", (chunk: Buffer) => {
     const text = chunk.toString("utf8");
+    stdoutData += text;
+    console.error("opencode stdout:", text);
     const maybeUrl = parseListeningUrl(text);
     if (maybeUrl) url = maybeUrl;
   });
+  
   child.stderr.on("data", (chunk: Buffer) => {
     const text = chunk.toString("utf8");
+    stderrData += text;
+    console.error("opencode stderr:", text);
     const maybeUrl = parseListeningUrl(text);
     if (maybeUrl) url = maybeUrl;
   });
@@ -58,7 +77,7 @@ export async function startOpenCodeServer(opts: {
   }
   if (!url) {
     child.kill();
-    throw new Error("Failed to start opencode server (URL not detected). Is 'opencode' installed?");
+    throw new Error(`Failed to start opencode server (URL not detected). stdout: ${stdoutData.slice(0, 500)}, stderr: ${stderrData.slice(0, 500)}`);
   }
 
   return {
