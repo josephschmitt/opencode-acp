@@ -1,0 +1,35 @@
+{
+  "name": "opencode-acp",
+  "version": "0.1.0",
+  "description": "An ACP-compatible coding agent powered by OpenCode (TypeScript)",
+  "type": "module",
+  "bin": {
+    "opencode-acp": "./dist/index.js"
+  },
+  "main": "dist/index.js",
+  "files": [
+    "dist/",
+    "README.md",
+    "LICENSE",
+    "package.json"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "dev": "npm run build && npm run start"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.17.4",
+    "@zed-industries/agent-client-protocol": "0.2.0-alpha.6",
+    "express": "^5.1.0",
+    "minimist": "^1.2.8",
+    "uuid": "11.1.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.3",
+    "@types/minimist": "^1.2.5",
+    "@types/node": "^20.10.0",
+    "typescript": "^5.4.0"
+  }
+}
+
